@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ፍኖተ ሕይወት ኢ-ቲኬት</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --primary: #0b4a99;
+      --primary-dark: #07326b;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --err-bg: #fef2f2;
+      --err-text: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: "Noto Sans Ethiopic", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .shell {
+      max-width: 780px;
+      margin: 0 auto;
+      background: var(--card);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.09);
+    }
+
+    .header {
+      background: linear-gradient(135deg, #07326b 0%, #0b4a99 60%, #1565c0 100%);
+      color: #fff;
+      padding: 24px 28px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .header h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+    }
+
+    .header .subtitle {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      opacity: 0.96;
+    }
+
+    .nav {
+      display: flex;
+      background: #e2e8f0;
+      padding: 6px;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      flex: 1;
+      min-width: 150px;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.07);
+    }
+
+    .view { display: none; padding: 24px 28px; }
+    .view.active { display: block; }
+
+    .guide-box {
+      background: #f0f7ff;
+      border-right: 4px solid var(--primary);
+      border-left: 4px solid var(--primary);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { margin-bottom: 14px; }
+    label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    input:focus { outline: none; border-color: var(--primary); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-success { background: #059669; }
+    .btn-danger { background: #dc2626; }
+
+    .po-card {
+      margin-top: 20px;
+      border: 2px dashed var(--primary);
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 20px;
+      display: none;
+    }
+    .po-card.active { display: block; }
+
+    .po-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+
+    .po-code {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: #dbeafe;
+      padding: 4px 12px;
+      border-radius: 6px;
+    }
+
+    .bank-box {
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    .bank-acc { font-size: 1.15rem; font-weight: 800; color: #07326b; }
+
+    .status-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      display: none;
+    }
+    .status-box.ok { display: block; background: var(--ok-bg); color: var(--ok-text); border: 1px solid #6ee7b7; }
+    .status-box.warn { display: block; background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fcd34d; }
+    .status-box.err { display: block; background: var(--err-bg); color: var(--err-text); border: 1px solid #fca5a5; }
+
+    .ticket-wrap { margin-top: 22px; display: none; }
+    .ticket-wrap.active { display: block; }
+
+    .real-ticket {
+      display: flex;
+      border: 2px solid #0b4a99;
+      border-radius: 12px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 0%, #f4f9ff 100%);
+      box-shadow: 0 8px 20px rgba(11, 74, 153, 0.14);
+    }
+    @media (max-width: 640px) { .real-ticket { flex-direction: column; } }
+
+    .ticket-stub {
+      width: 215px;
+      background: #f0f6ff;
+      border-right: 2px dashed #0b4a99;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .ticket-stub { width: 100%; border-right: none; border-bottom: 2px dashed #0b4a99; }
+    }
+
+    .round-badge {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #0b4a99;
+      color: #fff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 6px auto;
+      font-size: 0.95rem;
+    }
+
+    .ticket-main {
+      flex: 1;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .ticket-ribbon {
+      background: #0b4a99;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin: 8px 0;
+    }
+
+    .ticket-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 620px) { .admin-stats { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-card strong { display: block; font-size: 1.3rem; color: var(--primary); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 12px; }
+    th, td { border: 1px solid #e2e8f0; padding: 8px 10px; text-align: left; }
+    th { background: #f1f5f9; }
+
+    .pill { padding: 3px 8px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+    .pill-Approved { background: #dcfce7; color: #166534; }
+    .pill-Pending { background: #fef3c7; color: #92400e; }
+    .pill-Rejected { background: #fee2e2; color: #991b1b; }
+
+    .footer {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 14px 28px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #ticketPrintArea, #ticketPrintArea * { visibility: visible; }
+      #ticketPrintArea { position: fixed; left: 0; top: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="header">
+      <div class="header-top">
+        <span class="badge">የደብረ ገሊላ አማኑኤል ካቴድራል እግዚአብሔር ምስሌነ ሰ/ት/ቤት</span>
+        <span class="badge">፲፪ኛ ዙር • 850 ብር</span>
+      </div>
+      <h1>ፍኖተ ሕይወት ኢ-ቲኬት</h1>
+      <div class="subtitle">
+        <strong>ጉዞ፦</strong> ፲፪ኛ ዙር ፍኖተ ሕይወት ጉዞ<br />
+        <strong>መዳረሻ፦</strong> ሱሉልታ ጉታ ኢላሙ ምዕራፈ ቅዱሳን አቡነ ገብረ መንፈስ ቅዱስ ቤተክርስቲያን<br />
+        <strong>ቀንና ሰዓት፦</strong> ታኅሣሥ 11 | ጠዋት 12:00
+      </div>
+    </div>
+
+    <div class="nav">
+      <button class="nav-btn active" data-view="bookView">1. ቲኬት መቁረጫ</button>
+      <button class="nav-btn" data-view="checkView">2. ቲኬት ማረጋገጫ</button>
+      <button class="nav-btn" data-view="adminView">3. አስተዳዳሪ (Admin)</button>
+    </div>
+
+    <!-- VIEW 1: BOOKING, PAYMENT ORDER & OCR -->
+    <div id="bookView" class="view active">
+      <div class="guide-box">
+        <strong>መመሪያ፦</strong> በመጀመሪያ ስምዎን፣ ስልክዎን እና የቲኬት ብዛት በማስገባት «የክፍያ ማዘዣ አውጣ» የሚለውን ይጫኑ። በመቀጠል በሚሰጥዎ የባንክ ሂሳብ ከፍለው ደረሰኝ ይጭናሉ።
+      </div>
+
+      <form id="poForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="fullName">ሙሉ ስም</label>
+            <input type="text" id="fullName" required placeholder="ሙሉ ስም ከነአያት" />
+          </div>
+          <div class="field">
+            <label for="phone">ስልክ ቁጥር</label>
+            <input type="tel" id="phone" required placeholder="+251 9..." />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="quantity">የቲኬት ብዛት</label>
+            <input type="number" id="quantity" min="1" max="50" value="1" required />
+          </div>
+          <div class="field">
+            <label>ጠቅላላ ክፍያ (850 ብር × ብዛት)</label>
+            <input type="text" id="pricePreview" readonly value="850 ብር" style="font-weight:800; color:#0b4a99; background:#f8fafc;" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-block" id="poBtn">የክፍያ ማዘዣ አውጣ</button>
+      </form>
+
+      <div id="poCard" class="po-card">
+        <div class="po-header">
+          <div>
+            <strong>የክፍያ ማዘዣ (Payment Order)</strong><br />
+            <small id="poSummaryText"></small>
+          </div>
+          <div class="po-code" id="poCodeDisplay">FT001</div>
+        </div>
+
+        <div class="bank-box">
+          <div style="font-size:0.85rem; color:#475569; margin-bottom:4px;">ገቢ የሚደረግበት የባንክ ሂሳብ፦</div>
+          <div class="bank-acc">1000809212018 - አንተነህ፣ ኢዩኤል፣ ቅድስት</div>
+          <div style="font-weight:700; color:#0b4a99; margin-top:2px;">የኢትዮጵያ ንግድ ባንክ</div>
+          <div style="margin-top:8px; font-size:0.92rem;">
+            የሚከፈል ትክክለኛ መጠን፦ <strong id="poAmountDisplay" style="color:#b45309; font-size:1.05rem;">850 ብር</strong>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="receiptFile">የባንክ ደረሰኝ ፎቶ ይጭኑ (OCR በራስ-ሰር ያረጋግጣል)</label>
+          <input type="file" id="receiptFile" accept="image/*" />
+        </div>
+
+        <button type="button" class="btn btn-success btn-block" id="verifyBtn">ደረሰኝ ጫንና አረጋግጥ</button>
+        <div id="ocrStatus" class="status-box"></div>
+      </div>
+
+      <!-- Shared Two-Part Printable Digital Ticket -->
+      <div id="ticketWrap" class="ticket-wrap">
+        <div id="ticketPrintArea" class="real-ticket">
+          <div class="ticket-stub">
+            <div>
+              <strong style="color:#0b4a99; font-size:0.9rem;">ፍኖተ ሕይወት ጉዞ</strong>
+              <div class="round-badge">፲፪ኛ<br/>ዙር</div>
+              <div style="font-size:0.78rem; line-height:1.4;">
+                ሱሉልታ ጉታ ኢላሙ<br/>ምዕራፈ ቅዱሳን አቡነ ገብረ መንፈስ ቅዱስ ቤተክርስቲያን
+              </div>
+            </div>
+            <div>
+              <div style="font-weight:800; color:#0b4a99; font-size:1rem;" id="stubPrice">850 ብር</div>
+              <div style="font-size:0.8rem;">ታኅሣሥ 11 • ጠዋት 12:00</div>
+              <div style="margin-top:6px; border:1px solid #0b4a99; padding:4px; font-weight:800; background:#fff;" id="stubCode">FH001</div>
+            </div>
+          </div>
+
+          <div class="ticket-main">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span style="font-size:0.78rem; color:#475569;">የደብረ ገሊላ አማኑኤል ካቴድራል ሰ/ት/ቤት</span>
+                <strong style="color:#0b4a99; font-size:1.05rem;" id="mainTicketCode">FH001</strong>
+              </div>
+              <div class="ticket-ribbon">
+                ሱሉልታ ጉታ ኢላሙ ምዕራፈ ቅዱሳን አቡነ ገብረ መንፈስ ቅዱስ ቤተክርስቲያን
+              </div>
+            </div>
+
+            <div class="ticket-bottom">
+              <div style="font-size:0.88rem; line-height:1.6;">
+                <div><strong>ተጓዥ፦</strong> <span id="tName"></span></div>
+                <div><strong>ስልክ፦</strong> <span id="tPhone"></span> | <strong>ብዛት፦</strong> <span id="tQty"></span></div>
+                <div><strong>ቀን፦</strong> ታኅሣሥ 11 (ጠዋት 12:00) | <strong>ማዘዣ፦</strong> <span id="tPO"></span></div>
+                <div><strong>ሁኔታ፦</strong> <span style="color:#059669; font-weight:800;">የጸደቀ (APPROVED)</span></div>
+              </div>
+              <div id="ticketQrBox" style="padding:6px; background:#fff; border:1px solid #cbd5e1; border-radius:6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <button type="button" class="btn btn-outline btn-block" onclick="window.print()">ቲኬቱን አትም / PDF አድርግ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: TICKET LOOKUP -->
+    <div id="checkView" class="view">
+      <div class="field">
+        <label for="lookupCode">የቲኬት ኮድ ያስገቡ (ለምሳሌ፦ FH001)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="lookupCode" placeholder="FH001" style="text-transform:uppercase;" />
+          <button type="button" class="btn" id="lookupBtn">ፈልግ</button>
+        </div>
+      </div>
+      <div id="lookupStatus" class="status-box"></div>
+    </div>
+
+    <!-- VIEW 3: PIN-SECURED ADMIN PORTAL -->
+    <div id="adminView" class="view">
+      <div id="adminLockBox">
+        <div class="field">
+          <label for="adminPinInput">የአስተዳዳሪ የይለፍ ቃል (PIN) ያስገቡ</label>
+          <div style="display:flex; gap:8px;">
+            <input type="password" id="adminPinInput" placeholder="••••" />
+            <button type="button" class="btn" id="adminUnlockBtn">ግባ</button>
+          </div>
+        </div>
+        <div id="adminAuthStatus" class="status-box"></div>
+      </div>
+
+      <div id="adminPanel" style="display:none;">
+        <div class="admin-stats">
+          <div class="stat-card"><strong id="stTotal">0</strong><span>ጠቅላላ ቲኬቶች</span></div>
+          <div class="stat-card"><strong id="stApproved">0</strong><span>የጸደቁ</span></div>
+          <div class="stat-card"><strong id="stPending">0</strong><span>በመጠባበቅ ላይ</span></div>
+          <div class="stat-card"><strong id="stRevenue">0 ብር</strong><span>ጠቅላላ ገቢ</span></div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+          <button type="button" class="btn" id="refreshAdminBtn">መረጃ አድስ</button>
+          <button type="button" class="btn btn-outline" id="toggleScannerBtn">QR አንባቢ (Gate Scanner)</button>
+          <button type="button" class="btn btn-success" id="exportCsvBtn">ሪፖርት አውርድ (CSV/Excel)</button>
+        </div>
+
+        <div id="scannerBox" style="display:none; border:1px solid #cbd5e1; border-radius:10px; padding:14px; margin-bottom:16px; background:#f8fafc;">
+          <strong>የበር ላይ QR ኮድ መፈተሻ (አንድ ቲኬት ለአንድ መግቢያ ብቻ)</strong>
+          <div id="qrReader" style="width:100%; max-width:340px; margin:10px auto;"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <input type="text" id="manualGateCode" placeholder="ወይም ኮድ ይጻፉ (FH001)" style="text-transform:uppercase;" />
+            <button type="button" class="btn btn-success" id="manualCheckInBtn">አረጋግጥ (Check-In)</button>
+          </div>
+          <div id="scanStatus" class="status-box"></div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ቲኬት / ማዘዣ</th>
+                <th>ስም እና ስልክ</th>
+                <th>ብዛት / ብር</th>
+                <th>የባንክ ኮድ እና ቀን</th>
+                <th>ሁኔታ</th>
+                <th>እርምጃ</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <strong>Drive Folder ID:</strong> 159oV_0dPb9YqR4hUek56DavJ9HnuOveN •
+      <strong>ለበለጠ መረጃ፦</strong> +251 91 998 0290 / +251 913033223 / +251 978808653
+    </div>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2mFgPIoImgjT2VhKx6STcoJ4t_dOXM4UIdV-lYimaE8lZ3vHHEaq2F6-oM14V8dlb/exec";
+    const DRIVE_FOLDER_ID = "159oV_0dPb9YqR4hUek56DavJ9HnuOveN";
+    const UNIT_PRICE = 850;
+    const USED_REFS_KEY = "fh12_used_refs";
+
+    let currentPO = null;
+    let adminPin = "";
+    let cachedTickets = [];
+    let html5QrScanner = null;
+
+    function getUsedRefs() {
+      try { return JSON.parse(localStorage.getItem(USED_REFS_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function addUsedRef(ref) {
+      if (!ref) return;
+      const list = getUsedRefs();
+      if (!list.includes(ref)) {
+        list.push(ref);
+        localStorage.setItem(USED_REFS_KEY, JSON.stringify(list));
+      }
+    }
+
+    // Tab Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.view).classList.add("active");
+      });
+    });
+
+    // Live Price Calculation
+    const qtyInput = document.getElementById("quantity");
+    qtyInput.addEventListener("input", () => {
+      const q = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+      document.getElementById("pricePreview").value = `${(q * UNIT_PRICE).toLocaleString()} ብር`;
+    });
+
+    // Step 1: Create Payment Order (FT001 - FT500)
+    document.getElementById("poForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const poBtn = document.getElementById("poBtn");
+      poBtn.disabled = true;
+      poBtn.textContent = "የክፍያ ማዘዣ በመዘጋጀት ላይ...";
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const quantity = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "create_po",
+            fullName,
+            phone,
+            quantity,
+            folderId: DRIVE_FOLDER_ID
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "ማዘዣ መፍጠር አልተቻለም");
+
+        currentPO = data;
+        document.getElementById("poCodeDisplay").textContent = data.poCode;
+        document.getElementById("poSummaryText").textContent = `${data.fullName} • ${data.phone} • ${data.quantity} ቲኬት`;
+        document.getElementById("poAmountDisplay").textContent = `${data.totalAmount.toLocaleString()} ብር`;
+        document.getElementById("poCard").classList.add("active");
+        document.getElementById("ticketWrap").classList.remove("active");
+        document.getElementById("ocrStatus").style.display = "none";
+      } catch (err) {
+        alert("ስህተት፦ " + err.message);
+      } finally {
+        poBtn.disabled = false;
+        poBtn.textContent = "የክፍያ ማዘዣ አውጣ";
+      }
+    });
+
+    // Prepare Image via Canvas for Fast & Reliable OCR
+    function prepareReceiptImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("ፋይሉን ማንበብ አልተቻለም።"));
+        reader.onload = () => {
+          const dataUrl = reader.result;
+          const fallbackBase64 = String(dataUrl).split(",")[1] || "";
+
+          const img = new Image();
+          img.onerror = () => resolve({
+            canvas: file,
+            base64: fallbackBase64,
+            name: file.name || "receipt.jpg",
+            mimeType: file.type || "image/jpeg"
+          });
+          img.onload = () => {
+            const maxDim = 1400;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const scale = Math.min(maxDim / width, maxDim / height);
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+
+            const jpgUrl = canvas.toDataURL("image/jpeg", 0.9);
+            resolve({
+              canvas,
+              base64: jpgUrl.split(",")[1] || fallbackBase64,
+              name: (file.name || "receipt").replace(/\.[^.]+$/, "") + ".jpg",
+              mimeType: "image/jpeg"
+            });
+          };
+          img.src = dataUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Extract & Validate Gregorian Date (YYYY-MM-DD)
+    function extractGregorianDate(rawText, minIso, maxIso) {
+      const months = {
+        jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06",
+        jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12"
+      };
+      let iso = "";
+
+      const ymd = rawText.match(/\b(202[5-9])[\/\-](0?[1-9]|1[0-2])[\/\-](0?[1-9]|[12]\d|3[01])\b/);
+      if (ymd) iso = `${ymd[1]}-${ymd[2].padStart(2, "0")}-${ymd[3].padStart(2, "0")}`;
+
+      if (!iso) {
+        const dmy = rawText.match(/\b(0?[1-9]|[12]\d|3[01])[\/\-](0?[1-9]|1[0-2])[\/\-](202[5-9])\b/);
+        if (dmy) iso = `${dmy[3]}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
+      }
+
+      if (!iso) {
+        const dMonY = rawText.match(/\b(0?[1-9]|[12]\d|3[01])\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[\s,]+(202[5-9])\b/i);
+        if (dMonY) iso = `${dMonY[3]}-${months[dMonY[2].slice(0, 3).toLowerCase()]}-${dMonY[1].padStart(2, "0")}`;
+      }
+
+      if (!iso) {
+        const monDY = rawText.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(0?[1-9]|[12]\d|3[01])[\s,]+(202[5-9])\b/i);
+        if (monDY) iso = `${monDY[3]}-${months[monDY[1].slice(0, 3).toLowerCase()]}-${monDY[2].padStart(2, "0")}`;
+      }
+
+      const valid = Boolean(iso) && iso >= (minIso || "2026-11-01") && iso <= (maxIso || "2026-12-31");
+      return { iso, valid };
+    }
+
+    // Validate Account Holder, Account Number, Amount, Bank Reference & Gregorian Date
+    function validateReceiptOCR(text, expectedAmount, minDate, maxDate) {
+      const clean = String(text || "").replace(/\s+/g, " ").trim();
+      const lower = clean.toLowerCase();
+
+      const hasHolder = ["eyuel", "kidist", "anteneh"].some(name => lower.includes(name));
+      const hasAccount = clean.replace(/\s/g, "").includes("1000809212018") || clean.includes("9212018");
+
+      const numClean = clean.replace(/,/g, "");
+      const priceRegex = new RegExp(`(?:^|[^\\d.])${expectedAmount}(?:\\.00)?(?:$|[^\\d.])`);
+      const hasPrice = priceRegex.test(numClean);
+
+      const refMatch = clean.match(/\b(FT[A-Z0-9]{8,14}|[A-Z0-9]{10,16})\b/);
+      const bankRef = refMatch ? refMatch[1].toUpperCase() : "";
+
+      const dateCheck = extractGregorianDate(clean, minDate, maxDate);
+
+      const reasons = [];
+      if (!clean || clean.length < 8) {
+        reasons.push("ከደረሰኙ ምስል ግልጽ ጽሁፍ ማንበብ አልተቻለም");
+      } else {
+        if (!hasAccount) reasons.push("የተቀባይ የባንክ ሂሳብ (1000809212018) አልተገኘም");
+        if (!hasHolder) reasons.push("የሂሳብ ባለቤት ስም (Eyuel / Kidist / Anteneh) አልተነበበም");
+        if (!hasPrice) reasons.push(`የተከፈለው ብር ከትክክለኛው መጠን (${expectedAmount} ብር) ጋር አልተመሳሰለም`);
+        if (!bankRef) reasons.push("የባንክ ማጣቀሻ ኮድ (Reference) አልተነበበም");
+        if (!dateCheck.iso) {
+          reasons.push("የደረሰኙ ቀን (Gregorian) ማንበብ አልተቻለም");
+        } else if (!dateCheck.valid) {
+          reasons.push(`የደረሰኙ ቀን (${dateCheck.iso}) ከተፈቀደው ጊዜ (${minDate} እስከ ${maxDate}) ውጪ ነው`);
+        }
+      }
+
+      return {
+        ok: reasons.length === 0,
+        bankRef,
+        receiptDate: dateCheck.iso,
+        reasons,
+        preview: clean.slice(0, 200)
+      };
+    }
+
+    // Step 2: Run OCR, Decline Mismatches Clearly, Block Reused Receipts & Generate Ticket
+    document.getElementById("verifyBtn").addEventListener("click", async () => {
+      const statusBox = document.getElementById("ocrStatus");
+      const verifyBtn = document.getElementById("verifyBtn");
+
+      if (!currentPO) {
+        const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+        currentPO = {
+          poCode: document.getElementById("poCodeDisplay").textContent.trim() || "FT001",
+          fullName: document.getElementById("fullName").value.trim() || "ተጓዥ",
+          phone: document.getElementById("phone").value.trim() || "",
+          quantity: qty,
+          totalAmount: qty * UNIT_PRICE,
+          minReceiptDate: "2026-11-01",
+          maxReceiptDate: "2026-12-31"
+        };
+      }
+
+      const file = document.getElementById("receiptFile").files[0];
+      if (!file) {
+        statusBox.className = "status-box err";
+        statusBox.innerHTML = "<strong>ስህተት፦</strong> እባክዎ መጀመሪያ የደረሰኝ ፎቶ ይምረጡ።";
+        return;
+      }
+
+      if (typeof Tesseract === "undefined") {
+        statusBox.className = "status-box err";
+        statusBox.innerHTML = "<strong>ስህተት፦</strong> OCR ላይብረሪ አልተጫነም። ገጹን አድሰው እንደገና ይሞክሩ።";
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      verifyBtn.textContent = "ደረሰኝ እየተመረመረ ነው...";
+      statusBox.className = "status-box warn";
+      statusBox.innerHTML = "ደረሰኙ በ OCR እየተነበበ ነው... <strong>0%</strong>";
+
+      try {
+        const prepared = await prepareReceiptImage(file);
+        const ocrOut = await Tesseract.recognize(prepared.canvas, "eng", {
+          logger: (m) => {
+            if (m.status === "recognizing text" && typeof m.progress === "number") {
+              statusBox.className = "status-box warn";
+              statusBox.innerHTML = `OCR ደረሰኙን እያነበበ ነው... <strong>${Math.round(m.progress * 100)}%</strong>`;
+            }
+          }
+        });
+
+        const check = validateReceiptOCR(
+          ocrOut && ocrOut.data ? ocrOut.data.text : "",
+          currentPO.totalAmount,
+          currentPO.minReceiptDate || "2026-11-01",
+          currentPO.maxReceiptDate || "2026-12-31"
+        );
+
+        if (!check.ok) {
+          statusBox.className = "status-box err";
+          statusBox.innerHTML =
+            `<strong>ደረሰኙ መስፈርቱን ስላላሟላ በራስ-ሰር ውድቅ ተደርጓል፦</strong><br/>` +
+            check.reasons.map(r => `• ${r}`).join("<br/>") +
+            (check.preview ? `<br/><small style="opacity:0.85;">የተነበበ ጽሁፍ፦ ${check.preview}</small>` : "");
+          return;
+        }
+
+        if (getUsedRefs().includes(check.bankRef)) {
+          statusBox.className = "status-box err";
+          statusBox.innerHTML = `<strong>ውድቅ ተደርጓል፦</strong> ይህ ደረሰኝ (<strong>${check.bankRef}</strong>) ቀድሞ ጥቅም ላይ ውሏል።`;
+          return;
+        }
+
+        statusBox.className = "status-box warn";
+        statusBox.innerHTML = "መረጃው ትክክል ነው! ቲኬት በማመንጨት ላይ...";
+
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "submit_receipt",
+            poCode: currentPO.poCode,
+            fullName: currentPO.fullName,
+            phone: currentPO.phone,
+            quantity: currentPO.quantity,
+            bankRef: check.bankRef,
+            receiptDate: check.receiptDate,
+            autoApproved: true,
+            ocrSummary: `Holder:OK | Acc:OK | Price:OK | Date:${check.receiptDate} | Ref:${check.bankRef}`,
+            receiptBase64: prepared.base64,
+            receiptName: prepared.name,
+            receiptMimeType: prepared.mimeType,
+            folderId: DRIVE_FOLDER_ID
+          })
+        });
+
+        const raw = await res.text();
+        let saved;
+        try { saved = JSON.parse(raw); }
+        catch { throw new Error("ከሰርቨር ትክክለኛ JSON መልስ አልተገኘም፦ " + raw.slice(0, 140)); }
+
+        if (!saved.ok) {
+          statusBox.className = "status-box err";
+          statusBox.innerHTML = `<strong>ውድቅ ተደርጓል፦</strong> ${saved.error || "ቲኬት መፍጠር አልተቻለም።"}`;
+          return;
+        }
+
+        addUsedRef(check.bankRef);
+        const t = saved.ticket;
+        statusBox.className = "status-box ok";
+        statusBox.innerHTML =
+          `<strong>ተቀባይነት አግኝቷል! ቲኬትዎ ተዘጋጅቷል፦</strong><br/>` +
+          `• የቲኬት ኮድ፦ <strong>${t.ticketCode}</strong> | የባንክ ኮድ፦ <strong>${t.bankRef}</strong><br/>` +
+          `• የደረሰኝ ቀን (Gregorian)፦ <strong>${t.receiptDate}</strong>`;
+        renderTicket(t, "bookView");
+      } catch (err) {
+        statusBox.className = "status-box err";
+        statusBox.innerHTML = `<strong>ስህተት፦</strong> ${err && err.message ? err.message : String(err)}`;
+      } finally {
+        verifyBtn.disabled = false;
+        verifyBtn.textContent = "ደረሰኝ ጫንና አረጋግጥ";
+      }
+    });
+
+    function renderTicket(t, viewId) {
+      document.getElementById("stubPrice").textContent = `${Number(t.totalAmount).toLocaleString()} ብር`;
+      document.getElementById("stubCode").textContent = t.ticketCode;
+      document.getElementById("mainTicketCode").textContent = t.ticketCode;
+      document.getElementById("tName").textContent = t.fullName;
+      document.getElementById("tPhone").textContent = t.phone;
+      document.getElementById("tQty").textContent = t.quantity;
+      document.getElementById("tPO").textContent = t.poCode;
+
+      const qrBox = document.getElementById("ticketQrBox");
+      qrBox.innerHTML = "";
+      new QRCode(qrBox, {
+        text: JSON.stringify({ code: t.ticketCode, po: t.poCode, name: t.fullName, qty: t.quantity }),
+        width: 92,
+        height: 92
+      });
+
+      const wrap = document.getElementById("ticketWrap");
+      if (viewId) document.getElementById(viewId).appendChild(wrap);
+      wrap.classList.add("active");
+    }
+
+    // Ticket Lookup
+    document.getElementById("lookupBtn").addEventListener("click", async () => {
+      const code = document.getElementById("lookupCode").value.trim().toUpperCase();
+      const box = document.getElementById("lookupStatus");
+      if (!code) return;
+
+      box.className = "status-box warn";
+      box.textContent = "በመፈለግ ላይ...";
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=lookup&code=${encodeURIComponent(code)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          box.className = "status-box err";
+          box.textContent = data.error;
+          return;
+        }
+        const t = data.ticket;
+        box.className = t.status === "Approved" ? "status-box ok" : "status-box warn";
+        box.innerHTML = `
+          <strong>ቲኬት ${t.ticketCode} (${t.status})</strong><br/>
+          ስም፦ ${t.fullName} | ብዛት፦ ${t.quantity} (${t.totalAmount} ብር)<br/>
+          የባንክ ኮድ፦ ${t.bankRef} | የደረሰኝ ቀን፦ ${t.receiptDate}
+        `;
+        if (t.status === "Approved") renderTicket(t, "checkView");
+      } catch (err) {
+        box.className = "status-box err";
+        box.textContent = err.message;
+      }
+    });
+
+    // Admin Portal
+    document.getElementById("adminUnlockBtn").addEventListener("click", loadAdminData);
+    document.getElementById("refreshAdminBtn").addEventListener("click", loadAdminData);
+
+    async function loadAdminData() {
+      const pinInput = document.getElementById("adminPinInput").value.trim();
+      if (pinInput) adminPin = pinInput;
+      const errBox = document.getElementById("adminAuthStatus");
+
+      try {
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=admin_list&pin=${encodeURIComponent(adminPin)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          errBox.className = "status-box err";
+          errBox.textContent = data.error;
+          return;
+        }
+        errBox.style.display = "none";
+        document.getElementById("adminLockBox").style.display = "none";
+        document.getElementById("adminPanel").style.display = "block";
+        cachedTickets = data.tickets || [];
+        renderAdminTable(cachedTickets);
+      } catch (err) {
+        errBox.className = "status-box err";
+        errBox.textContent = err.message;
+      }
+    }
+
+    function renderAdminTable(tickets) {
+      let approved = 0, pending = 0, revenue = 0;
+      const tbody = document.getElementById("adminTableBody");
+      tbody.innerHTML = "";
+
+      tickets.forEach(t => {
+        if (t.status === "Approved") {
+          approved++;
+          revenue += Number(t.totalAmount || 0);
+        } else if (t.status === "Pending") {
+          pending++;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${t.ticketCode}</strong><br/><small>${t.poCode}</small></td>
+          <td>${t.fullName}<br/><small>${t.phone}</small></td>
+          <td>${t.quantity} ቲኬት<br/><strong>${t.totalAmount} ብር</strong></td>
+          <td>${t.bankRef}<br/><small>ቀን: ${t.receiptDate}</small>${t.receiptUrl ? `<br/><a href="${t.receiptUrl}" target="_blank">ደረሰኝ እይ</a>` : ""}</td>
+          <td><span class="pill pill-${t.status}">${t.status}</span><br/><small>Check-in: ${t.checkedIn}</small></td>
+          <td>
+            <button class="btn btn-success" style="padding:5px 8px; font-size:0.78rem;" onclick="setDecision('${t.ticketCode}','Approved')">አጽድቅ</button>
+            <button class="btn btn-danger" style="padding:5px 8px; font-size:0.78rem;" onclick="setDecision('${t.ticketCode}','Rejected')">ውድቅ</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("stTotal").textContent = tickets.length;
+      document.getElementById("stApproved").textContent = approved;
+      document.getElementById("stPending").textContent = pending;
+      document.getElementById("stRevenue").textContent = `${revenue.toLocaleString()} ብር`;
+    }
+
+    async function setDecision(ticketCode, decision) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "admin_decision", pin: adminPin, ticketCode, decision })
+      });
+      const data = await res.json();
+      if (data.ok) loadAdminData();
+      else alert(data.error);
+    }
+
+    // Gate QR Scanner & Manual Check-In
+    document.getElementById("toggleScannerBtn").addEventListener("click", () => {
+      const box = document.getElementById("scannerBox");
+      const open = box.style.display === "none";
+      box.style.display = open ? "block" : "none";
+
+      if (open && !html5QrScanner) {
+        html5QrScanner = new Html5Qrcode("qrReader");
+        html5QrScanner.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: 200 },
+          (decoded) => {
+            try {
+              const parsed = JSON.parse(decoded);
+              performCheckIn(parsed.code || decoded);
+            } catch {
+              performCheckIn(decoded);
+            }
+          }
+        ).catch(() => {});
+      }
+    });
+
+    document.getElementById("manualCheckInBtn").addEventListener("click", () => {
+      const code = document.getElementById("manualGateCode").value.trim().toUpperCase();
+      if (code) performCheckIn(code);
+    });
+
+    async function performCheckIn(ticketCode) {
+      const scanStatus = document.getElementById("scanStatus");
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "checkin", pin: adminPin, ticketCode })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        scanStatus.className = "status-box ok";
+        scanStatus.innerHTML = `<strong>መግቢያ ተፈቅዷል!</strong> ${data.ticket.ticketCode} — ${data.ticket.fullName} (${data.ticket.quantity} ቲኬት)`;
+        loadAdminData();
+      } else {
+        scanStatus.className = "status-box err";
+        scanStatus.textContent = data.error;
+      }
+    }
+
+    // CSV Report Export
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      const headers = ["Ticket_Code", "PO_Code", "Full_Name", "Phone", "Quantity", "Total_Amount", "Bank_Ref", "Receipt_Date", "Status", "Checked_In"];
+      const lines = [headers.join(",")];
+      cachedTickets.forEach(t => {
+        lines.push([
+          t.ticketCode, t.poCode, `"${(t.fullName || "").replace(/"/g, '""')}"`,
+          `"${t.phone || ""}"`, t.quantity, t.totalAmount, t.bankRef, t.receiptDate, t.status, t.checkedIn
+        ].join(","));
+      });
+      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Finote_Hiwot_12_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    });
+  </script>
+</body>
+</html>
